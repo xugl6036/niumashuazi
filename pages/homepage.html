@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>每日寄语 · 如梦令</title>
+  <title>每日寄语 · 通知</title>
   <!-- 引入农历转换库 -->
   <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.6.13/lunar.js"></script>
   <style>
@@ -175,7 +175,7 @@
       font-family: 'KaiTi', '华文楷体', serif;
     }
 
-    /* 诗词容器 */
+    /* 诗词容器 — 现在用于显示通知 */
     .ci-content {
       text-align: center;
       color: #2c2825;
@@ -201,6 +201,20 @@
       display: block;
       white-space: nowrap;
       font-size: 1.2rem; 
+    }
+
+    /* 链接特殊样式 */
+    .ci-content a {
+      color: #7b5f3a;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(150, 120, 80, 0.5);
+      transition: color 0.2s ease, border-color 0.2s ease;
+      word-break: break-all;
+    }
+
+    .ci-content a:hover {
+      color: #b8860b;
+      border-bottom-color: #b8860b;
     }
 
     /* --- 右下角时间日期 --- */
@@ -271,7 +285,7 @@
 </head>
 <body>
   <div class="app">
-    <!-- 左侧 -->
+    <!-- 左侧：每日寄语 -->
     <div class="left-panel">
       <div class="quote-container">
         <div class="quote-text" id="quoteDisplay">上善若水，水善利万物而不争。</div>
@@ -281,23 +295,20 @@
 
     <!-- 右侧 -->
     <div class="right-panel">
-      <!-- 第一行 -->
+      <!-- 第一行：通知（原如梦令位置） -->
       <div class="card card-top">
-        <div class="ci-title">如梦令</div>
+        <div class="ci-title">公告</div>
         <div class="ci-content" id="content1">
-          <span class="line">常记溪亭日暮，沉醉不知归路。</span>
-          <span class="line">兴尽晚回舟，误入藕花深处。</span>
-          <span class="line">争渡，争渡，惊起一滩鸥鹭。</span>
+          <span class="line">由于精力有限，本站停止更新。</span>
         </div>
       </div>
 
-      <!-- 第二行 -->
+      <!-- 第二行：新站通知（原如梦令位置） -->
       <div class="card card-middle">
-        <div class="ci-title">如梦令</div>
+        <div class="ci-title">新站</div>
         <div class="ci-content" id="content2">
-          <span class="line">昨夜雨疏风骤，浓睡不消残酒。</span>
-          <span class="line">试问卷帘人，却道海棠依旧。</span>
-          <span class="line">知否，知否？应是绿肥红瘦。</span>
+          <span class="line">欢迎访问新站</span>
+          <span class="line"><a href="https://xugl6036.github.io/yongsheng/" target="_blank" rel="noopener noreferrer">https://xugl6036.github.io/yongsheng/</a></span>
         </div>
       </div>
 
@@ -475,10 +486,8 @@
         const text = quoteEl.textContent.trim();
         
         // 使用正则匹配，按所有常见标点进行切分（保留标点）
-        // 比如：“不要深挖我，挖出来全是废料。” 会被分为 ["不要深挖我，", "挖出来全是废料。"]
         const segments = text.split(/(?<=[，。！？；：、,.!?;:])/).filter(s => s.trim().length > 0);
         
-        // 如果切分后有多行，则生成 span 并应用块级样式
         if (segments.length > 1) {
           quoteEl.innerHTML = '';
           segments.forEach(seg => {
@@ -488,7 +497,6 @@
             quoteEl.appendChild(span);
           });
         } else {
-          // 如果没切分，也强制加个类，方便统一样式
           quoteEl.innerHTML = `<span class="line">${text}</span>`;
         }
       }
@@ -501,36 +509,28 @@
         const lines = quoteEl.querySelectorAll('.line');
         if (lines.length === 0) return;
 
-        // 重置为最大字号以便测量
         lines.forEach(line => line.style.fontSize = '100px');
 
-        // 获取左侧面板内容的实际可用宽度
         const containerWidth = quoteEl.clientWidth; 
-        
         let minRatio = 1;
 
         lines.forEach(line => {
           const lineWidth = line.getBoundingClientRect().width;
-          // 计算当前行宽度相对于可用宽度的比例
           const ratio = containerWidth / lineWidth;
           if (ratio < minRatio) {
             minRatio = ratio;
           }
         });
 
-        // 计算最终字号
         let finalSize = 100 * minRatio;
-        
-        // 限制字号范围（左侧主视觉，字号可以大一点）
         finalSize = Math.max(16, Math.min(finalSize, 80)); 
 
-        // 应用字号
         lines.forEach(line => {
           line.style.fontSize = finalSize + 'px';
         });
       }
 
-      // 3. 原有的右侧文字拆分逻辑（针对词句太长的微调）
+      // 3. 右侧文字拆分逻辑 (保留，但会用于新通知文本)
       function splitTextByPunctuation(text) {
         const regex = /[^，。！？；：、,.!?;:]+[，。！？；：、,.!?;:]?/g;
         const matches = text.match(regex);
@@ -557,6 +557,9 @@
           if (!contentDiv) return;
           const originalLines = Array.from(contentDiv.querySelectorAll('.line'));
           originalLines.forEach(line => {
+            // 防止链接被拆分破坏（包含 a 标签的行跳过拆分）
+            if (line.querySelector('a')) return;
+
             const text = line.textContent.trim();
             const segments = splitTextByPunctuation(text);
             if (segments.length > 1) {
@@ -573,7 +576,7 @@
         });
       }
 
-      // 4. 原有的右侧缩放逻辑
+      // 4. 右侧缩放逻辑
       function fitRightTextToContainer() {
         const contents = [document.getElementById('content1'), document.getElementById('content2')];
         contents.forEach(contentDiv => {
@@ -598,11 +601,11 @@
 
       // ================= 统一初始化 =================
       function initAll() {
-        processLeftQuote(); // 左侧智能标点断句
-        processRightLines(); // 右侧断句
+        processLeftQuote();
+        processRightLines();
         
-        fitLeftTextToContainer(); // 左侧自适应字号
-        fitRightTextToContainer(); // 右侧自适应字号
+        fitLeftTextToContainer();
+        fitRightTextToContainer();
       }
 
       window.addEventListener('load', initAll);
